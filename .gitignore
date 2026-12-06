@@ -1,0 +1,20 @@
+# Bağımlılıklar
+node_modules/
+
+# Log dosyaları (klasör yapısı logs/.gitkeep ile korunur)
+logs/*
+!logs/.gitkeep
+npm-debug.log*
+
+# Ortam değişkenleri
+.env
+.env.*
+
+# İşletim sistemi / editör dosyaları
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Test sırasında oluşan geçici dosyalar
+*.tmp

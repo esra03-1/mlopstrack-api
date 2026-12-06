@@ -1,0 +1,28 @@
+{
+  "name": "mlopstrack-api",
+  "version": "1.0.0",
+  "description": "MLOpsTrack – Yapay Zeka ve ML ekipleri için görev ve deney yönetim sistemi REST API'si (Node.js + Express, dosya tabanlı JSON kalıcılık)",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "seed": "node scripts/seed.js",
+    "test": "node --test"
+  },
+  "keywords": [
+    "nodejs",
+    "express",
+    "rest-api",
+    "mlops",
+    "machine-learning",
+    "task-management"
+  ],
+  "author": "",
+  "license": "MIT",
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "dependencies": {
+    "express": "^4.21.2"
+  }
+}

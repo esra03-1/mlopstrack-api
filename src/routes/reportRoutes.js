@@ -1,0 +1,14 @@
+/**
+ * src/routes/reportRoutes.js
+ * /reports altındaki raporlama rotaları.
+ */
+const express = require('express');
+const reportController = require('../controllers/reportController');
+
+const router = express.Router();
+
+router.get('/completed', reportController.getCompletedReport);
+router.get('/pending', reportController.getPendingReport);
+router.get('/summary', reportController.getSummaryReport);
+
+module.exports = router;
