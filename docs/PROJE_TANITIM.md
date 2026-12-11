@@ -1,6 +1,6 @@
 # MLOpsTrack – Proje Tanıtımı
 
-**Proje Adı:** MLOpsTrack – Yapay Zeka Ekipleri İçin Görev ve Proje Yönetim API'si
+**Proje Adı:** MLOpsTrack – Yapay Zeka Ekipleri İçin Görev ve Deney Yönetim API'si
 **Ders / Kapsam:** Node.js Backend Programlama – Bitirme Projesi
 **Teknolojiler:** Node.js, Express.js, fs/promises (dosya tabanlı JSON kalıcılık), Postman, node:test
 
@@ -60,12 +60,12 @@ Proje, sorumlulukların net ayrıldığı **katmanlı mimari** ile geliştirilmi
    - *Logger:* Her isteğin metodu, endpoint'i, durum kodu, yanıt süresi (ms) ve zaman damgası hem konsola hem `logs/requests.log` dosyasına yazılır.
    - *Validation:* Zorunlu alanlar ve enum değerleri doğrulanır; tüm hatalar alan bazlı bir dizi halinde `400 Bad Request` ile döndürülür.
    - *Error Handler:* Geçersiz JSON, bulunamayan rota (404) ve beklenmeyen hatalar (500) tek merkezden standart formatta yanıtlanır.
-7. **Kalıcı veri:** Veriler `fs/promises` ile `src/data/tasks.json` dosyasına yazılır; sunucu yeniden başlatıldığında kaybolmaz. Eşzamanlı isteklerde veri kaybını önlemek için yazma kilidi ve atomik yazma kullanılır.
+7. **Kalıcı veri:** Veriler `fs/promises` ile `src/data/tasks.json` dosyasına yazılır ve sunucu yeniden başlatıldığında korunur. Yazmalar aynı sunucu sürecinde sıraya alınır. Geçici dosya yeniden adlandırılamazsa doğrudan yazma kullanılır.
 8. **Standart yanıt formatı:** Tüm yanıtlar `{ success, message, data | errors }` yapısındadır.
 
 ### 3.3 Kalite ve Test
 
-- Node.js yerleşik test koşucusu (`node:test`) ile **16 otomatik uçtan uca test** (`npm test`) — CRUD, filtreleme, sıralama, arama, raporlar, hata durumları ve eşzamanlı yazma senaryoları.
+- Node.js yerleşik test koşucusu (`node:test`) ile **17 otomatik uçtan uca test** (`npm test`) — CRUD, filtreleme, sıralama, arama, Türkçe isim eşleştirmesi, raporlar, hata durumları ve eşzamanlı yazma senaryoları.
 - Postman koleksiyonu: 6 klasörde 34 istek ve her istek için otomatik doğrulama script'leri.
 - Kurulum yalnızca `npm install && npm start` gerektirir; harici veritabanı bağımlılığı yoktur.
 

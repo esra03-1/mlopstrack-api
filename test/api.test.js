@@ -174,6 +174,31 @@ test('Raporlar: completed, pending ve summary', async () => {
   assert.ok(Array.isArray(summary.body.data.assigneeWorkload));
 });
 
+test('Türkçe isimler sorguda eşleşir ve raporda tek mühendis olarak gruplanır', async () => {
+  const { status, body } = await request('POST', '/tasks', {
+    ...validTask,
+    assignee: 'AYŞE YILMAZ',
+  });
+  assert.equal(status, 201);
+  const id = body.data.id;
+
+  try {
+    for (const name of ['Ayşe Yılmaz', 'ayşe yılmaz', 'AYŞE YILMAZ']) {
+      const response = await request('GET', `/tasks/assignee/${encodeURIComponent(name)}`);
+      assert.equal(response.status, 200);
+      assert.equal(response.body.count, 3);
+      assert.ok(response.body.data.some((task) => task.id === id));
+    }
+
+    const { body: summary } = await request('GET', '/reports/summary');
+    assert.equal(summary.data.totalAssignees, 5);
+    assert.equal(summary.data.assigneeWorkload[0].totalTasks, 3);
+    assert.equal(summary.data.assigneeWorkload[0].assignee, 'Ayşe Yılmaz');
+  } finally {
+    await request('DELETE', `/tasks/${id}`);
+  }
+});
+
 test('DELETE /tasks/:id görevi siler; tekrar silmek 404 döndürür', async () => {
   const first = await request('DELETE', `/tasks/${createdId}`);
   assert.equal(first.status, 200);

@@ -3,6 +3,7 @@
  * Raporlama iş mantığı: tamamlanan / bekleyen görevler ve genel sistem özeti.
  */
 const { readTasks } = require('../utils/fileStore');
+const normalizeAssigneeName = require('../utils/normalizeAssigneeName');
 const { STATUSES, PRIORITIES, STAGES } = require('../config/constants');
 
 /** Verilen değer listesindeki her değer için 0 ile başlayan sayaç nesnesi üretir. */
@@ -49,7 +50,7 @@ async function getSummaryReport() {
   // Mühendis bazlı iş yükü (isimler büyük/küçük harf duyarsız gruplanır)
   const workloadMap = new Map();
   tasks.forEach((task) => {
-    const key = String(task.assignee).trim().toLowerCase();
+    const key = normalizeAssigneeName(task.assignee);
     if (!workloadMap.has(key)) {
       workloadMap.set(key, {
         assignee: task.assignee,

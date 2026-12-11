@@ -4,10 +4,10 @@
 
 ![Node.js](https://img.shields.io/badge/Node.js-18%2B-339933?logo=node.js&logoColor=white)
 ![Express](https://img.shields.io/badge/Express-4.x-000000?logo=express&logoColor=white)
-![Tests](https://img.shields.io/badge/tests-16%20passing-brightgreen)
+![Tests](https://img.shields.io/badge/tests-17%20passing-brightgreen)
 ![License](https://img.shields.io/badge/license-MIT-blue)
 
-**MLOpsTrack**, bir yapay zeka şirketinde **veri hazırlama → model eğitimi → değerlendirme → canlıya alma** süreçlerindeki görevleri, projeleri ve mühendis sorumluluklarını tek bir REST API üzerinden yönetmek için geliştirilmiş, katmanlı mimariye sahip bir Node.js / Express uygulamasıdır.
+**MLOpsTrack**, bir yapay zeka şirketinde **veri hazırlama → model eğitimi → değerlendirme → canlıya alma** süreçlerindeki görevleri ve görevlerin mühendis atamalarını tek bir REST API üzerinden yönetmek için geliştirilmiş, katmanlı mimariye sahip bir Node.js / Express uygulamasıdır.
 
 Harici veritabanı gerektirmez: veriler `src/data/tasks.json` dosyasında `fs/promises` ile kalıcı olarak saklanır; sunucu yeniden başlatılsa bile korunur.
 
@@ -20,9 +20,9 @@ Harici veritabanı gerektirmez: veriler `src/data/tasks.json` dosyasında `fs/pr
 - **Arama** – `title`, `description`, `modelName`, `dataset` alanlarında büyük/küçük harf duyarsız arama
 - **Raporlama** – tamamlanan/bekleyen görev raporları, durum/öncelik/aşama dağılımı ve mühendis bazlı iş yükü özeti
 - **Middleware katmanı** – istek loglama (konsol + `logs/requests.log`), doğrulama, merkezi hata yönetimi
-- **Güvenli dosya yazımı** – eşzamanlı isteklerde veri kaybını önleyen yazma kilidi ve atomik yazma
+- **Dosya tabanlı kalıcılık** – yazmalar aynı sunucu sürecinde sıraya alınır. Geçici dosya yeniden adlandırılamazsa doğrudan yazma kullanılır.
 - **Standart yanıt formatı** – `{ success, message, data | errors }`
-- **Otomatik testler** – Node.js yerleşik test koşucusu ile 16 uçtan uca test (ek bağımlılık yok)
+- **Otomatik testler** – Node.js yerleşik test koşucusu ile 17 uçtan uca test (ek bağımlılık yok)
 - **Postman koleksiyonu** – 34 hazır istek ve otomatik test script'leri
 
 ---
@@ -82,6 +82,7 @@ mlopstrack-api/
 │   │   ├── AppError.js               # Özel hata sınıfı
 │   │   ├── asyncHandler.js           # Async hata yakalayıcı
 │   │   ├── fileStore.js              # Kalıcı JSON veri katmanı (kilit + atomik yazma)
+│   │   ├── normalizeAssigneeName.js  # Türkçe mühendis adı karşılaştırması
 │   │   └── response.js               # Standart başarı yanıtı
 │   └── data/
 │       ├── tasks.json                # Kalıcı veri dosyası
@@ -129,7 +130,7 @@ mlopstrack-api/
 | `POST` | `/tasks` | Yeni görev oluştur | 201 | 400 |
 | `GET` | `/tasks` | Görevleri listele (filtre, sayfalama, sıralama) | 200 | 400 |
 | `GET` | `/tasks/search?keyword=` | Anahtar kelimeyle ara | 200 | 400 |
-| `GET` | `/tasks/assignee/:name` | Mühendise göre listele | 200 | – |
+| `GET` | `/tasks/assignee/:name` | Mühendise göre listele (Türkçe büyük/küçük harf duyarsız) | 200 | 400 (boş ad) |
 | `GET` | `/tasks/:id` | Görev detayı | 200 | 404 |
 | `PUT` | `/tasks/:id` | Görev güncelle | 200 | 400, 404 |
 | `DELETE` | `/tasks/:id` | Görev sil | 200 | 404 |
@@ -163,11 +164,13 @@ Detaylı istek/yanıt örnekleri: [docs/API_DOKUMANTASYONU.md](docs/API_DOKUMANT
 
 ---
 
-## 🧪 Örnek `curl` Komutları
+## 🧪 Örnek `curl` Komutları (Bash)
+
+Komutları aynı Bash oturumunda sırayla çalıştırın. İlk istek yeni bir örnek görev oluşturur ve yanıttaki `data.id` değerini `task_id` değişkenine kaydeder.
 
 ```bash
 # Yeni görev oluştur
-curl -X POST http://localhost:3000/tasks \
+task_id=$(curl -fsS -X POST http://localhost:3000/tasks \
   -H "Content-Type: application/json" \
   -d '{
     "title": "Whisper modelinin Türkçe ses verisiyle fine-tune edilmesi",
@@ -177,7 +180,7 @@ curl -X POST http://localhost:3000/tasks \
     "stage": "training",
     "modelName": "Whisper-small",
     "dataset": "CommonVoice-TR"
-  }'
+  }' | node -p 'JSON.parse(require("node:fs").readFileSync(0, "utf8")).data.id')
 
 # Tüm görevler
 curl http://localhost:3000/tasks
@@ -195,21 +198,21 @@ curl "http://localhost:3000/tasks/search?keyword=yolo"
 curl "http://localhost:3000/tasks/assignee/Mehmet%20Kaya"
 
 # Tekil görev
-curl http://localhost:3000/tasks/7a9d4e2b-1c3f-4b8e-a5d6-0e2f8c3b4d02
+curl -fsS "http://localhost:3000/tasks/${task_id:?Önce örnek görevi oluşturun}"
 
 # Güncelle
-curl -X PUT http://localhost:3000/tasks/7a9d4e2b-1c3f-4b8e-a5d6-0e2f8c3b4d02 \
+curl -fsS -X PUT "http://localhost:3000/tasks/${task_id:?Önce örnek görevi oluşturun}" \
   -H "Content-Type: application/json" \
   -d '{
-    "title": "YOLOv8n ile gıda tespiti modelinin eğitilmesi",
-    "description": "Eğitim tamamlandı, mAP@0.5 = 0.87",
+    "title": "Whisper modelinin Türkçe ses verisiyle fine-tune edilmesi",
+    "description": "Fine-tune tamamlandı, WER %18.4 olarak ölçüldü.",
     "priority": "high",
-    "assignee": "Mehmet Kaya",
+    "assignee": "Elif Şahin",
     "status": "completed"
   }'
 
 # Sil
-curl -X DELETE http://localhost:3000/tasks/<GOREV_ID>
+curl -fsS -X DELETE "http://localhost:3000/tasks/${task_id:?Önce örnek görevi oluşturun}"
 
 # Raporlar
 curl http://localhost:3000/reports/completed
@@ -217,7 +220,19 @@ curl http://localhost:3000/reports/pending
 curl http://localhost:3000/reports/summary
 ```
 
-> **Windows PowerShell notu:** PowerShell'de `curl`, `Invoke-WebRequest` takma adıdır. Yukarıdaki komutlar için `curl.exe` kullanın veya Postman koleksiyonunu tercih edin.
+### Windows PowerShell ile örnek görev oluşturma ve silme
+
+```powershell
+$tasksUrl = 'http://localhost:3000/tasks'
+$body = @{
+    title = 'Whisper deneme görevi'
+    description = 'Türkçe ses verisiyle model çıktısını doğrula.'
+    priority = 'high'
+    assignee = 'Elif Şahin'
+} | ConvertTo-Json
+$createdTask = Invoke-RestMethod -Method Post -Uri $tasksUrl -ContentType 'application/json; charset=utf-8' -Body $body -ErrorAction Stop
+Invoke-RestMethod -Method Delete -Uri "$tasksUrl/$($createdTask.data.id)" -ErrorAction Stop
+```
 
 ---
 
@@ -283,8 +298,8 @@ Adım adım test rehberi: [docs/TEST_SENARYOLARI.md](docs/TEST_SENARYOLARI.md)
 ### 5. Görev Silme – `DELETE /tasks/:id` → 200 OK
 ![Görev Silme - 200](screenshots/05-delete-task.png)
 
-### 6. Genel Sistem Özeti Raporu – `GET /reports/summary` → 200 OK
-![Genel Sistem Özeti Raporu - 200](screenshots/06-get-reports-summary.png)
+### 6. Tamamlanan Görevler Raporu – `GET /reports/completed` → 200 OK
+![Tamamlanan Görevler Raporu - 200](screenshots/06-get-reports-completed.png)
 
 ### 7. Eksik Veri / Validation Hatası – `POST /tasks` → 400 Bad Request
 ![Eksik Veri / Validation Hatası - 400](screenshots/07-post-validation-error.png)

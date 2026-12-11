@@ -3,14 +3,17 @@
 **Base URL:** `http://localhost:3000`
 **İçerik tipi:** `Content-Type: application/json`
 
-Tüm yanıtlar aynı yapıdadır:
+Başarılı yanıtlar `data`, hata yanıtları `errors` alanını içerir. Listeleme uçları ayrıca `count`, `pagination` veya `filters` gibi alanlar döndürebilir.
 
 ```json
 { "success": true,  "message": "…", "data": {} }
+```
+
+```json
 { "success": false, "message": "…", "errors": [{ "field": "…", "message": "…" }] }
 ```
 
-> Not: Örneklerdeki `id` ve tarih değerleri her kurulumda farklı olacaktır. Liste yanıtlarında yer kazanmak için bazı örneklerde tek kayıt gösterilmiştir.
+> Örnek görevlerin ID'leri başlangıç verisinde sabittir. Yeni oluşturduğunuz görevlerde API'nin döndürdüğü `data.id` değerini kullanın. Tarih ve sayaç değerleri işlem sırasına göre değişebilir.
 
 ---
 
@@ -26,7 +29,9 @@ Tüm yanıtlar aynı yapıdadır:
 8. [GET /reports/completed](#8-get-reportscompleted)
 9. [GET /reports/pending](#9-get-reportspending)
 10. [GET /reports/summary](#10-get-reportssummary)
-11. [Hata Yanıtları](#11-hata-yanıtları)
+11. [GET /](#11-get---api-bilgisi)
+12. [GET /health](#12-get-health--sağlık-kontrolü)
+13. [Hata Yanıtları](#13-hata-yanıtları)
 
 ---
 
@@ -85,7 +90,7 @@ Content-Type: application/json
 }
 ```
 
-**Response – `400 Bad Request`** (bkz. [Hata Yanıtları](#11-hata-yanıtları))
+**Response – `400 Bad Request`** (bkz. [Hata Yanıtları](#13-hata-yanıtları))
 
 ---
 
@@ -280,12 +285,12 @@ GET /tasks/search?keyword=yolo
 
 ## 4. `GET /tasks/assignee/:name` – Mühendise göre listele
 
-İsim karşılaştırması büyük/küçük harf duyarsızdır. Boşluk içeren isimler URL'de `%20` ile kodlanır.
+İsim karşılaştırmasında Türkçe büyük/küçük harf kuralları kullanılır. `Ayşe Yılmaz`, `ayşe yılmaz` ve `AYŞE YILMAZ` aynı kişiyi bulur. Adı URL'ye eklerken `encodeURIComponent(name)` ile kodlayın.
 
 **Request**
 
 ```http
-GET /tasks/assignee/ayşe%20yılmaz
+GET /tasks/assignee/AY%C5%9EE%20YILMAZ
 ```
 
 **Response – `200 OK`**
@@ -293,8 +298,8 @@ GET /tasks/assignee/ayşe%20yılmaz
 ```json
 {
   "success": true,
-  "message": "ayşe yılmaz adlı mühendise atanmış 2 görev bulundu.",
-  "assignee": "ayşe yılmaz",
+  "message": "AYŞE YILMAZ adlı mühendise atanmış 2 görev bulundu.",
+  "assignee": "AYŞE YILMAZ",
   "count": 2,
   "data": [
     {
@@ -327,7 +332,7 @@ GET /tasks/assignee/ayşe%20yılmaz
 }
 ```
 
-Eşleşme yoksa `200 OK`, `count: 0` ve boş `data` dizisi döner.
+Eşleşme yoksa `200 OK`, `count: 0` ve boş `data` dizisi döner. Ad yalnızca boşluklardan oluşuyorsa (örneğin `/tasks/assignee/%20`) uç `400 Bad Request` döndürür.
 
 ---
 
@@ -548,7 +553,7 @@ Bekleyen (`pending`) görevlerin sayısı ve listesi.
 
 ## 10. `GET /reports/summary`
 
-Genel sistem özeti: toplam görev, tamamlanma oranı (%), durum / öncelik / ML aşaması dağılımları ve mühendis bazlı iş yükü (en yoğun mühendis en üstte).
+Genel sistem özeti toplam görev sayısını, tamamlanma oranını (%), durum, öncelik ve ML aşaması dağılımlarını ve mühendis bazlı iş yükünü döndürür. En yoğun mühendis ilk sıradadır. Aynı adın Türkçe büyük/küçük harf varyantları tek mühendis altında gruplanır.
 
 **Response – `200 OK`**
 
@@ -589,12 +594,68 @@ Genel sistem özeti: toplam görev, tamamlanma oranı (%), durum / öncelik / ML
 
 ---
 
-## 11. Hata Yanıtları
+## 11. `GET /` – API bilgisi
+
+```http
+GET /
+```
+
+**Response – `200 OK`**
+
+```json
+{
+  "success": true,
+  "message": "MLOpsTrack API'ye hoş geldiniz.",
+  "data": {
+    "name": "MLOpsTrack",
+    "description": "Yapay zeka ve ML ekipleri için görev ve deney yönetim API'si",
+    "version": "1.0.0",
+    "endpoints": {
+      "tasks": [
+        "POST   /tasks",
+        "GET    /tasks?status=&priority=&stage=&page=&limit=&sort=",
+        "GET    /tasks/search?keyword=",
+        "GET    /tasks/assignee/:name",
+        "GET    /tasks/:id",
+        "PUT    /tasks/:id",
+        "DELETE /tasks/:id"
+      ],
+      "reports": ["GET    /reports/completed", "GET    /reports/pending", "GET    /reports/summary"],
+      "system": ["GET    /health"]
+    }
+  }
+}
+```
+
+---
+
+## 12. `GET /health` – Sağlık kontrolü
+
+```http
+GET /health
+```
+
+**Response – `200 OK`**
+
+```json
+{
+  "success": true,
+  "message": "Sunucu sağlıklı çalışıyor.",
+  "data": {
+    "status": "ok",
+    "uptimeSeconds": 12,
+    "timestamp": "2026-12-06T11:50:31.456Z"
+  }
+}
+```
+
+---
+
+## 13. Hata Yanıtları
 
 ### 400 – Doğrulama hatası (`POST /tasks`, `PUT /tasks/:id`)
 
 ```json
-// Request body
 { "title": "ab", "priority": "urgent" }
 ```
 
@@ -613,8 +674,9 @@ Genel sistem özeti: toplam görev, tamamlanma oranı (%), durum / öncelik / ML
 
 ### 400 – Geçersiz JSON
 
-```json
-// Request body (sondaki virgül hatalı)
+Sondaki virgül JSON sözdizimi hatasına neden olur.
+
+```text
 {"title": "Bozuk JSON",}
 ```
 
@@ -627,6 +689,8 @@ Genel sistem özeti: toplam görev, tamamlanma oranı (%), durum / öncelik / ML
   ]
 }
 ```
+
+> `errors[0].message` içindeki ayrıştırıcı mesajı Node.js sürümüne göre değişebilir.
 
 ### 404 – Bulunamayan rota
 
@@ -660,7 +724,7 @@ GET /olmayan-rota
 |---|---|---|
 | 200 | OK | Başarılı okuma, güncelleme, silme |
 | 201 | Created | Görev oluşturuldu |
-| 400 | Bad Request | Doğrulama hatası, geçersiz JSON, geçersiz query parametresi, eksik keyword |
+| 400 | Bad Request | Doğrulama hatası, geçersiz JSON veya sorgu parametresi, eksik keyword, boş mühendis adı |
 | 404 | Not Found | Görev veya rota bulunamadı |
 | 413 | Payload Too Large | Gövde 100kb'tan büyük |
 | 500 | Internal Server Error | Beklenmeyen hata |

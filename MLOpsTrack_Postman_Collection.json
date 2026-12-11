@@ -859,7 +859,7 @@
           "response": []
         },
         {
-          "name": "Mühendise Göre Listele - Küçük Harf (ayşe yılmaz)",
+          "name": "Mühendise Göre Listele - Büyük Harf (AYŞE YILMAZ)",
           "event": [
             {
               "listen": "test",
@@ -873,6 +873,9 @@
                   "    const json = pm.response.json();",
                   "    pm.expect(json).to.have.property(\"success\");",
                   "    pm.expect(json).to.have.property(\"message\");",
+                  "});",
+                  "pm.test(\"Başlangıç verisinde Ayşe Yılmaz için 2 görev döner\", function () {",
+                  "    pm.expect(pm.response.json().count).to.eql(2);",
                   "});"
                 ]
               }
@@ -882,17 +885,17 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/tasks/assignee/ayşe yılmaz",
+              "raw": "{{baseUrl}}/tasks/assignee/AY%C5%9EE%20YILMAZ",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
                 "tasks",
                 "assignee",
-                "ayşe yılmaz"
+                "AY%C5%9EE%20YILMAZ"
               ]
             },
-            "description": ""
+            "description": "Bu test başlangıç verisinde Ayşe Yılmaz'a atanmış iki görev bekler."
           },
           "response": []
         }

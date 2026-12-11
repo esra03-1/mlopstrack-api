@@ -1,6 +1,6 @@
 # MLOpsTrack – Postman Test Senaryoları
 
-Bu doküman, teslim için Postman ekran görüntüsü alırken izlenecek adımları sırasıyla anlatır. Her senaryoda **ne gönderileceği**, **beklenen durum kodu** ve **ekran görüntüsünde görünmesi gerekenler** belirtilmiştir.
+Bu doküman Postman isteklerini, beklenen yanıtları ve repodaki ekran görüntülerini içerir. Ek senaryoları koleksiyonu çalıştırarak kontrol edebilirsiniz.
 
 ---
 
@@ -23,7 +23,7 @@ Bu doküman, teslim için Postman ekran görüntüsü alırken izlenecek adımla
 
 > 💡 **Ekran görüntüsü ipucu:** Her görüntüde **metot + URL**, **Body** sekmesi (varsa), **durum kodu (Status)**, **yanıt süresi** ve **yanıt JSON'u** birlikte görünsün. Postman'in **Test Results** sekmesindeki yeşil "PASS" sonuçları da görüntüye eklenebilir.
 
-> 💡 **Tamamını tek seferde test etmek için:** Koleksiyona sağ tıklayın → **Run collection** → **Run MLOpsTrack API**. Tüm testlerin yeşil olduğu Runner ekranı ayrıca güzel bir ekran görüntüsüdür.
+> **Tam koleksiyon testi:** Altı örnek görevi yükledikten sonra koleksiyona sağ tıklayın ve **Run collection** ile tüm klasörleri sırayla çalıştırın. CRUD klasöründeki POST isteği `taskId` değişkenini doldurur. Türkçe isim testi, başlangıç verisinde Ayşe Yılmaz'a atanmış iki görev bekler.
 
 ---
 
@@ -53,19 +53,19 @@ Bu doküman, teslim için Postman ekran görüntüsü alırken izlenecek adımla
   ```
 - **Beklenen:** `201 Created`
 - **Kontrol:** `success: true`, otomatik üretilen `id`, `status: "pending"` (varsayılan), `createdAt` ve `updatedAt`.
-- 📸 **Ekran görüntüsü 1**
+- [01 — Görev oluşturma](../screenshots/01-post-create-task.png)
 
 ### Senaryo 2.2 – Tüm görevleri listeleme (GET)
 - **İstek:** `GET {{baseUrl}}/tasks`
 - **Beklenen:** `200 OK`
 - **Kontrol:** 7 görev (6 örnek + yeni eklenen), `pagination: { total: 7, page: 1, limit: 10, totalPages: 1 }`.
-- 📸 **Ekran görüntüsü 2**
+- [02 — Görev listeleme](../screenshots/02-get-all-tasks.png)
 
 ### Senaryo 2.3 – Tekil görev detayı (GET by ID)
 - **İstek:** `GET {{baseUrl}}/tasks/{{taskId}}`
 - **Beklenen:** `200 OK`
 - **Kontrol:** 2.1'de oluşturulan görevin bilgileri.
-- 📸 **Ekran görüntüsü 3**
+- [03 — Görev detayı](../screenshots/03-get-task-detail.png)
 
 ### Senaryo 2.4 – Görev güncelleme (PUT)
 - **İstek:** `PUT {{baseUrl}}/tasks/{{taskId}}` – Body:
@@ -80,19 +80,18 @@ Bu doküman, teslim için Postman ekran görüntüsü alırken izlenecek adımla
   ```
 - **Beklenen:** `200 OK`
 - **Kontrol:** `status: "in-progress"`, yeni açıklama, `updatedAt` değerinin `createdAt`'ten farklı olması; gönderilmeyen `modelName`/`dataset` değerlerinin korunması.
-- 📸 **Ekran görüntüsü 4**
+- [04 — Görev güncelleme](../screenshots/04-put-update-task.png)
 
 ### Senaryo 2.5 – Kalıcılık kontrolü (opsiyonel ama önerilir)
 1. Sunucuyu `Ctrl+C` ile durdurun ve tekrar `npm start` ile başlatın.
 2. `GET {{baseUrl}}/tasks/{{taskId}}` isteğini tekrar gönderin.
 - **Beklenen:** `200 OK` – Güncellenmiş görev hâlâ mevcut (veriler `tasks.json` dosyasında saklanır).
-- 📸 **Ekran görüntüsü 5** (isteğe bağlı: `src/data/tasks.json` dosyasının editördeki görüntüsü)
 
 ### Senaryo 2.6 – Görev silme (DELETE)
 - **İstek:** `DELETE {{baseUrl}}/tasks/{{taskId}}`
 - **Beklenen:** `200 OK`, `"Görev başarıyla silindi."` ve silinen görevin verisi.
 - **Doğrulama:** Aynı isteği tekrar gönderin → `404 Not Found`.
-- 📸 **Ekran görüntüsü 6**
+- [05 — Görev silme](../screenshots/05-delete-task.png)
 
 ---
 
@@ -100,18 +99,18 @@ Bu doküman, teslim için Postman ekran görüntüsü alırken izlenecek adımla
 
 > Bu bölüme başlamadan önce veriyi sıfırlamak isterseniz: sunucuyu durdurun, `npm run seed`, `npm start`.
 
-| # | İstek | Beklenen sonuç (seed verisiyle) | 📸 |
-|---|---|---|---|
-| 3.1 | `GET /tasks?status=completed` | 2 görev (veri temizleme, ESC-10 optimizasyonu) | 7 |
-| 3.2 | `GET /tasks?priority=high` | 3 görev | 8 |
-| 3.3 | `GET /tasks?stage=training` | 1 görev (YOLOv8n eğitimi) | 9 |
-| 3.4 | `GET /tasks?status=in-progress&priority=high` | 2 görev (YOLOv8n, LLaMA-3-8B) – birleşik filtre | 10 |
-| 3.5 | `GET /tasks?page=1&limit=2` | 2 kayıt, `pagination.totalPages: 3` | 11 |
-| 3.6 | `GET /tasks?page=2&limit=2` | Sonraki 2 kayıt, `pagination.page: 2` | – |
-| 3.7 | `GET /tasks?sort=createdAt` | En eski görev (veri temizleme) en üstte | 12 |
-| 3.8 | `GET /tasks?sort=-createdAt` | En yeni görev (FastAPI deployment) en üstte | 13 |
-| 3.9 | `GET /tasks?sort=-priority` | Önce `high`, sonra `medium`, en son `low` | – |
-| 3.10 | `GET /tasks?status=pending&sort=-createdAt&page=1&limit=5` | Tüm parametreler bir arada | – |
+| # | İstek | Beklenen sonuç (başlangıç verisiyle) |
+|---|---|---|
+| 3.1 | `GET /tasks?status=completed` | 2 görev (veri temizleme, ESC-10 optimizasyonu) |
+| 3.2 | `GET /tasks?priority=high` | 3 görev |
+| 3.3 | `GET /tasks?stage=training` | 1 görev (YOLOv8n eğitimi) |
+| 3.4 | `GET /tasks?status=in-progress&priority=high` | 2 görev (YOLOv8n, LLaMA-3-8B) |
+| 3.5 | `GET /tasks?page=1&limit=2` | 2 kayıt, `pagination.totalPages: 3` |
+| 3.6 | `GET /tasks?page=2&limit=2` | Sonraki 2 kayıt, `pagination.page: 2` |
+| 3.7 | `GET /tasks?sort=createdAt` | En eski görev (veri temizleme) en üstte |
+| 3.8 | `GET /tasks?sort=-createdAt` | En yeni görev (FastAPI deployment) en üstte |
+| 3.9 | `GET /tasks?sort=-priority` | Önce `high`, sonra `medium`, en son `low` |
+| 3.10 | `GET /tasks?status=pending&sort=-createdAt&page=1&limit=5` | 2 bekleyen görev, yeniden eskiye sıralı |
 
 Her birinde `200 OK` ve yanıttaki `filters` / `pagination` nesnelerini kontrol edin.
 
@@ -119,24 +118,26 @@ Her birinde `200 OK` ve yanıttaki `filters` / `pagination` nesnelerini kontrol 
 
 ## 4. Arama ve Mühendis Sorguları
 
-| # | İstek | Beklenen | 📸 |
-|---|---|---|---|
-| 4.1 | `GET /tasks/search?keyword=yolo` | 2 görev – büyük/küçük harf duyarsız (`YOLOv8n` eşleşir) | 14 |
-| 4.2 | `GET /tasks/search?keyword=ESC-10` | 1 görev – `dataset` alanında eşleşme | – |
-| 4.3 | `GET /tasks/search?keyword=quantization` | 1 görev – `title`/`description` eşleşmesi | – |
-| 4.4 | `GET /tasks/assignee/Mehmet Kaya` | 2 görev | 15 |
-| 4.5 | `GET /tasks/assignee/ayşe yılmaz` | 2 görev – küçük harfle yazılsa da eşleşir | – |
-| 4.6 | `GET /tasks/assignee/Olmayan Kişi` | `200 OK`, `count: 0`, boş liste | – |
+| # | İstek | Beklenen |
+|---|---|---|
+| 4.1 | `GET /tasks/search?keyword=yolo` | 2 görev – büyük/küçük harf duyarsız (`YOLOv8n` eşleşir) |
+| 4.2 | `GET /tasks/search?keyword=ESC-10` | 1 görev – `dataset` alanında eşleşme |
+| 4.3 | `GET /tasks/search?keyword=quantization` | 1 görev – başlıkta eşleşme |
+| 4.4 | `GET /tasks/assignee/Mehmet%20Kaya` | 2 görev |
+| 4.5 | `GET /tasks/assignee/AY%C5%9EE%20YILMAZ` | 2 görev – `AYŞE YILMAZ`, başlangıç verisindeki `Ayşe Yılmaz` ile eşleşir |
+| 4.6 | `GET /tasks/assignee/Olmayan%20Ki%C5%9Fi` | `200 OK`, `count: 0`, boş liste |
 
 ---
 
 ## 5. Raporlama
 
-| # | İstek | Beklenen (seed verisiyle) | 📸 |
-|---|---|---|---|
-| 5.1 | `GET /reports/completed` | `count: 2` ve tamamlanan görevler | 16 |
-| 5.2 | `GET /reports/pending` | `count: 2` ve bekleyen görevler | 17 |
-| 5.3 | `GET /reports/summary` | `totalTasks: 6`, `completionRate: 33.33`, durum / öncelik / aşama dağılımları, 4 mühendisin iş yükü | 18 |
+| # | İstek | Beklenen (başlangıç verisiyle) |
+|---|---|---|
+| 5.1 | `GET /reports/completed` | `data.count: 2` ve tamamlanan görevler |
+| 5.2 | `GET /reports/pending` | `data.count: 2` ve bekleyen görevler |
+| 5.3 | `GET /reports/summary` | `totalTasks: 6`, `completionRate: 33.33`, durum / öncelik / aşama dağılımları, 4 mühendisin iş yükü |
+
+[06 — Tamamlanan görevler raporu](../screenshots/06-get-reports-completed.png)
 
 ---
 
@@ -146,7 +147,7 @@ Her birinde `200 OK` ve yanıttaki `filters` / `pagination` nesnelerini kontrol 
 - **İstek:** `POST /tasks` – Body: `{ "title": "Eksik alanlı görev" }`
 - **Beklenen:** `400 Bad Request`
 - **Kontrol:** `errors` dizisinde `description`, `priority`, `assignee` için ayrı ayrı açıklayıcı mesajlar.
-- 📸 **Ekran görüntüsü 19**
+- [07 — Zorunlu alanlar eksik](../screenshots/07-post-validation-error.png)
 
 ### Senaryo 6.2 – Geçersiz değerler
 - **İstek:** `POST /tasks` – Body:
@@ -154,7 +155,6 @@ Her birinde `200 OK` ve yanıttaki `filters` / `pagination` nesnelerini kontrol 
   { "title": "ab", "description": "kısa", "priority": "urgent", "assignee": "", "stage": "testing", "status": "done" }
   ```
 - **Beklenen:** `400 Bad Request` – title (min 3), description (min 5), priority, assignee (boş), status ve stage için 6 hata.
-- 📸 **Ekran görüntüsü 20**
 
 ### Senaryo 6.3 – Boş gövde ile güncelleme
 - **İstek:** `PUT /tasks/7a9d4e2b-1c3f-4b8e-a5d6-0e2f8c3b4d02` – Body: `{}`
@@ -169,12 +169,11 @@ Her birinde `200 OK` ve yanıttaki `filters` / `pagination` nesnelerini kontrol 
   }
   ```
 - **Beklenen:** `400 Bad Request`, `"Geçersiz JSON formatı. İstek gövdesini kontrol edin."`
-- 📸 **Ekran görüntüsü 21**
 
 ### Senaryo 6.5 – Olmayan görev (404)
 | İstek | Beklenen |
 |---|---|
-| `GET /tasks/{{invalidId}}` | `404 Not Found` – "Görev bulunamadı" 📸 22 |
+| `GET /tasks/{{invalidId}}` | `404 Not Found` – "Görev bulunamadı" |
 | `PUT /tasks/{{invalidId}}` (geçerli gövdeyle) | `404 Not Found` |
 | `DELETE /tasks/{{invalidId}}` | `404 Not Found` |
 
@@ -188,7 +187,6 @@ Her birinde `200 OK` ve yanıttaki `filters` / `pagination` nesnelerini kontrol 
 ### Senaryo 6.7 – Bulunamayan rota
 - **İstek:** `GET /olmayan-rota`
 - **Beklenen:** `404 Not Found`, `"İstenen rota bulunamadı: GET /olmayan-rota"`
-- 📸 **Ekran görüntüsü 23**
 
 ---
 
@@ -201,7 +199,6 @@ Her birinde `200 OK` ve yanıttaki `filters` / `pagination` nesnelerini kontrol 
    [2026-12-06T11:50:31.402Z] GET /tasks?status=completed 200 - 3.08 ms
    [2026-12-06T11:50:31.420Z] GET /tasks/olmayan-gorev-id-12345 404 - 1.92 ms
    ```
-- 📸 **Ekran görüntüsü 24** (konsol) ve **25** (`requests.log` dosyası)
 
 ---
 
@@ -210,16 +207,4 @@ Her birinde `200 OK` ve yanıttaki `filters` / `pagination` nesnelerini kontrol 
 ```bash
 npm test
 ```
-16 testin tamamının `✔` ile geçtiği terminal çıktısı da teslim dosyasına eklenebilir. 📸 **Ekran görüntüsü 26**
-
----
-
-## Ekran Görüntüsü Kontrol Listesi
-
-- [ ] 1–6: CRUD (POST 201, GET liste, GET detay, PUT, kalıcılık, DELETE)
-- [ ] 7–13: Filtreleme, birleşik filtre, sayfalama, sıralama
-- [ ] 14–15: Arama ve mühendis sorgusu
-- [ ] 16–18: Raporlar
-- [ ] 19–23: Validation, geçersiz JSON, 404 görev, 404 rota
-- [ ] 24–25: Konsol ve `requests.log`
-- [ ] 26: `npm test` çıktısı (opsiyonel)
+17 testin tamamının geçtiğini terminal çıktısında kontrol edin.

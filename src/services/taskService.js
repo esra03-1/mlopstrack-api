@@ -6,6 +6,7 @@
 const { randomUUID } = require('crypto');
 const { readTasks, modifyTasks } = require('../utils/fileStore');
 const AppError = require('../utils/AppError');
+const normalizeAssigneeName = require('../utils/normalizeAssigneeName');
 const {
   STATUSES,
   PRIORITIES,
@@ -148,12 +149,12 @@ async function searchTasks(keyword) {
 
 /** Belirli bir mühendise atanmış görevleri döndürür (büyük/küçük harf duyarsız). */
 async function getTasksByAssignee(name) {
-  const target = normalize(name);
+  const target = normalizeAssigneeName(name);
   if (!target) {
     throw new AppError('Mühendis adı (name) boş olamaz.', 400, [{ field: 'name', message: 'Geçerli bir isim gönderin.' }]);
   }
   const tasks = await readTasks();
-  return tasks.filter((task) => normalize(task.assignee) === target);
+  return tasks.filter((task) => normalizeAssigneeName(task.assignee) === target);
 }
 
 /** ID'ye göre tekil görev döndürür. */
